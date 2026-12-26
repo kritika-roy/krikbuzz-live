@@ -69,7 +69,7 @@ export default function App() {
           <ul>
             {balls.map((b) => (
               <li key={b.seq}>
-                <strong>{label(b)}</strong>
+                <strong data-r={label(b)}>{label(b)}</strong>
                 <span>{b.over - 1}.{b.ball} {b.bowler} to {b.batter}<br /><small>{b.commentary}</small></span>
               </li>
             ))}
