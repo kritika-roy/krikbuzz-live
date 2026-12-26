@@ -66,6 +66,8 @@ export async function tick() {
       ['demo', msg.seq, msg.innings, msg.over, msg.ball, { ...msg, state: next.state }]);
     seq = msg.seq;
     state = next.state;
+    if (msg.seq % 500 === 0) db.query("DELETE FROM balls WHERE match_id='demo' AND seq <= $1", [msg.seq - 10000])
+      .catch((e) => console.error('cleanup:', e.message));
     publish(msg);
     return msg;
   } catch (e) {
