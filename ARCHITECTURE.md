@@ -1,24 +1,40 @@
 # Architecture
 
-## Components
-React client → Express REST API and WebSocket hub (Render) → PostgreSQL (Supabase). Redis pub/sub links instances. Groq provides the language model.
+```mermaid
+flowchart LR
+  C[React client] -- REST and WebSocket --> A[Express instance 1]
+  C -.-> B[Express instance 2]
+  A <--> R[(Redis pub/sub)]
+  B <--> R
+  A --> P[(PostgreSQL)]
+  B --> P
+  A --> L[Groq]
+  B --> L
+```
 
 ## Ball flow
-1. The instance holding the Redis lock generates a ball.
-2. It is stored with the next sequence number.
-3. It is published through Redis, and each instance sends it to its WebSocket clients.
-4. Commentary, prediction scoring, summaries and alerts run afterwards without blocking the feed.
+The instance holding the Redis lock generates a ball, stores it with the next sequence number and publishes it. Every instance forwards it to its clients. Commentary, scoring, summaries and alerts run without blocking the feed.
 
 ## Reconnection
-The client sends `since=<seq>`. Live messages are queued while missed balls are read from the database, then sent in order.
+The client sends `since=<seq>`. Live balls are queued while missed ones are read from the database, then sent in order.
 
-## Data
-Tables: users, balls, predictions, chat_messages, summaries, push_subs. The latest 10,000 or so balls are kept to stay within storage limits.
+## Data model
+| Table | Key columns |
+|---|---|
+| users | id, email (unique), name, password_hash, role |
+| balls | match_id + seq (primary key), innings, over_no, ball_no, data, commentary |
+| predictions | user_id, game, innings, over_no, bucket, points; one per user per over |
+| chat_messages | id, match_id, user_id, text, created_at |
+| summaries | match_id + game + innings, data |
+| push_subs | endpoint, data |
 
-## AI guardrails
-- Match Q&A figures are computed in code; the model only classifies the question.
-- Commentary is checked against the ball data, with a templated fallback.
-- Chat moderation combines a word list with the model.
+## Trade-offs
+- **One service for API, WebSocket and client:** simple and free, but they scale together.
+- **Native WebSockets:** small and explicit, but reconnection is handled by hand.
+- **Redis lock for the simulator:** automatic failover with a gap of a few seconds.
+- **Numbers computed in code for Q&A:** no invented figures, but a limited set of questions.
+- **Batched commentary:** respects the free model quota, but AI lines arrive late or not at all.
+- **About 10,000 balls retained:** fits free storage, but old history is deleted.
 
-## Scaling
-At around 100,000 users, WebSocket fan-out breaks first. Next steps: more instances behind a load balancer, a single leaderboard cache and queued background jobs.
+## What breaks first at 100,000 fans
+WebSocket fan-out on a single process. Next steps are more instances behind a load balancer, a cached leaderboard and queued background jobs.
