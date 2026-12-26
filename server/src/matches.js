@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { getBalls, tick } from './sim.js';
 import { requireAuth, requireAdmin } from './auth.js';
 import { db } from './db.js';
+import { addSummaryRoute } from './summary.js';
 import { addAskRoute } from './ask.js';
 import { addChatRoutes } from './chat.js';
 import { addPredictionRoutes } from './predictions.js';
@@ -24,3 +25,4 @@ matchRouter.post('/:id/simulate', requireAuth, requireAdmin, async (req, res) =>
 addPredictionRoutes(matchRouter);
 addChatRoutes(matchRouter);
 addAskRoute(matchRouter);
+addSummaryRoute(matchRouter);

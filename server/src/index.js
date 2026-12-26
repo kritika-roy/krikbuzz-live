@@ -10,6 +10,7 @@ import { createHub } from './hub.js';
 import { startSimulator } from './sim.js';
 import { settleOver } from './predictions.js';
 import { addCommentary } from './commentary.js';
+import { makeSummary } from './summary.js';
 
 const app = express();
 app.use(express.json());
@@ -31,6 +32,7 @@ const broadcast = createHub(server);
 await startSimulator((ball) => {
   broadcast(ball);
   addCommentary(ball);
+  if (ball.inningsOver) makeSummary(ball).catch((e) => console.error('summary:', e.message));
   settleOver(ball).catch((e) => console.error('settle:', e.message));
 });
 const port = process.env.PORT || 3000;

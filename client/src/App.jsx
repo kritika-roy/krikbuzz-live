@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import Predict from './Predict.jsx';
 import Ask from './Ask.jsx';
+import Summary from './Summary.jsx';
 import RunRate from './RunRate.jsx';
 import Chat from './Chat.jsx';
 
@@ -69,7 +70,7 @@ export default function App() {
               </li>
             ))}
           </ul>
-        </div><div><Ask /><Predict now={now} /><Chat /></div></div>
+        </div><div><Summary /><Ask /><Predict now={now} /><Chat /></div></div>
       )}
     </main>
   );
