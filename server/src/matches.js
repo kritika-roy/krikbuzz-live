@@ -1,0 +1,16 @@
+import { Router } from 'express';
+import { getBalls, tick } from './sim.js';
+import { requireAuth, requireAdmin } from './auth.js';
+
+export const matchRouter = Router();
+matchRouter.get('/', (req, res) =>
+  res.json({ matches: [{ id: 'demo', name: 'India vs Australia', status: 'live' }] }));
+matchRouter.param('id', (req, res, next, id) =>
+  id === 'demo' ? next() : res.status(404).json({ error: 'Match not found' }));
+matchRouter.get('/:id/balls', async (req, res) =>
+  res.json({ balls: await getBalls(req.params.id, Number(req.query.since) || 0) }));
+matchRouter.post('/:id/simulate', requireAuth, requireAdmin, async (req, res) => {
+  const ball = await tick();
+  if (!ball) return res.status(409).json({ error: 'Busy, retry' });
+  res.json({ ball });
+});

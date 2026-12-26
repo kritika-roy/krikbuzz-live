@@ -1,16 +1,19 @@
 import 'dotenv/config';
 import express from 'express';
-import { initDb } from './db.js';
-import { authRouter, seedAdmin } from './auth.js';
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { initDb } from './db.js';
+import { authRouter, seedAdmin } from './auth.js';
+import { matchRouter } from './matches.js';
+import { createHub } from './hub.js';
+import { startSimulator } from './sim.js';
 
 const app = express();
 app.use(express.json());
-app.use('/api/auth', authRouter);
-
 app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
+app.use('/api/auth', authRouter);
+app.use('/api/matches', matchRouter);
 
 const dist = path.join(path.dirname(fileURLToPath(import.meta.url)), '../../client/dist');
 app.use(express.static(dist));
@@ -20,7 +23,8 @@ app.use((req, res, next) => {
 });
 
 const server = http.createServer(app);
-const port = process.env.PORT || 3000;
 await initDb();
 await seedAdmin();
+await startSimulator(createHub(server));
+const port = process.env.PORT || 3000;
 server.listen(port, () => console.log(`Listening on ${port}`));
