@@ -1,10 +1,14 @@
 import { Router } from 'express';
 import { getBalls, tick } from './sim.js';
 import { requireAuth, requireAdmin } from './auth.js';
+import { db } from './db.js';
 
 export const matchRouter = Router();
-matchRouter.get('/', (req, res) =>
-  res.json({ matches: [{ id: 'demo', name: 'India vs Australia', status: 'live' }] }));
+matchRouter.get('/', async (req, res) =>
+  {
+  const { rows } = await db.query("SELECT COALESCE(MAX(seq),0) AS last FROM balls WHERE match_id='demo'");
+  res.json({ matches: [{ id: 'demo', name: 'India vs Australia', status: 'live', lastSeq: rows[0].last }] });
+});
 matchRouter.param('id', (req, res, next, id) =>
   id === 'demo' ? next() : res.status(404).json({ error: 'Match not found' }));
 matchRouter.get('/:id/balls', async (req, res) =>
