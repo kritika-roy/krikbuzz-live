@@ -44,7 +44,7 @@ clients.forEach((c) => c.close());
 const full = [...seen.values()].slice(1, -1);
 const spread = Math.max(...full.map((t) => Math.max(...t) - Math.min(...t)));
 check('50 clients get every ball', full.length > 0 && full.every((t) => t.length === 50), `spread ${spread} ms`);
-check('spread under 1 s', spread < 1000);
+check('spread under 1 s', full.length > 0 && spread < 1000);
 
 let open, first;
 for (let i = 0; i < 3; i++) {

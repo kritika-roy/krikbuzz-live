@@ -65,13 +65,23 @@ export async function tick() {
     state = next.state;
     publish(msg);
     return msg;
+  } catch (e) {
+    if (e.code !== '23505') throw e; // another instance already wrote this seq
+    await load();
+    return null;
   } finally { busy = false; }
+}
+
+async function load() {
+  const { rows } = await db.query("SELECT seq, data FROM balls WHERE match_id='demo' ORDER BY seq DESC LIMIT 1");
+  if (!rows[0]) return;
+  seq = rows[0].seq;
+  state = rows[0].data.state;
+  current = rows[0].data;
 }
 
 export async function startSimulator(onBall) {
   publish = onBall;
-  const { rows } = await db.query("SELECT seq, data FROM balls WHERE match_id='demo' ORDER BY seq DESC LIMIT 1");
-  if (rows[0]) ({ seq, data: { state } } = rows[0]);
-  if (rows[0]) current = rows[0].data;
+  await load();
   setInterval(() => tick().catch((e) => console.error('sim:', e.message)), 2500);
 }
