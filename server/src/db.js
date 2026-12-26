@@ -11,6 +11,8 @@ export async function initDb() {
     CREATE UNIQUE INDEX IF NOT EXISTS predictions_once ON predictions (match_id, user_id, game, innings, over_no);
     CREATE TABLE IF NOT EXISTS summaries (match_id TEXT, game INT, innings INT, data JSONB NOT NULL, PRIMARY KEY (match_id, game, innings));
     ALTER TABLE summaries ENABLE ROW LEVEL SECURITY;
+    CREATE TABLE IF NOT EXISTS push_subs (endpoint TEXT PRIMARY KEY, data JSONB NOT NULL);
+    ALTER TABLE push_subs ENABLE ROW LEVEL SECURITY;
     ALTER TABLE users ENABLE ROW LEVEL SECURITY;
     ALTER TABLE balls ENABLE ROW LEVEL SECURITY;
     ALTER TABLE predictions ENABLE ROW LEVEL SECURITY;
