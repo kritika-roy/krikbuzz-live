@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import Predict from './Predict.jsx';
+import RunRate from './RunRate.jsx';
 import Chat from './Chat.jsx';
 
 function useLiveMatch(id) {
@@ -57,6 +58,7 @@ export default function App() {
             <p>Overs {now.score.overs} · Run rate {now.score.runRate}
               {now.score.target && ` · Target ${now.score.target}`}</p>
           </section>
+          <RunRate balls={balls} />
           <Predict now={now} />
           <Chat />
           <h2>Ball by ball</h2>
