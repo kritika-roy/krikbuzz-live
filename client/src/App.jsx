@@ -6,7 +6,10 @@ import RunRate from './RunRate.jsx';
 import Chat from './Chat.jsx';
 
 function useLiveMatch(id) {
-  const [balls, setBalls] = useState([]);
+  const [balls, setBalls] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('scorecard')) ?? []; } catch { return []; }
+  });
+  useEffect(() => { localStorage.setItem('scorecard', JSON.stringify(balls)); }, [balls]);
   const [status, setStatus] = useState('loading');
 
   useEffect(() => {
@@ -30,7 +33,7 @@ function useLiveMatch(id) {
         if (ball.type === 'commentary') return setBalls((list) => list.map((b) => (b.seq === ball.seq ? { ...b, commentary: ball.text } : b)));
         if (ball.type !== 'ball' || ball.seq <= last) return;
         last = ball.seq;
-        setBalls((list) => [ball, ...list].slice(0, 30));
+        setBalls((list) => [ball, ...list.filter((b) => b.seq !== ball.seq)].sort((a, b) => b.seq - a.seq).slice(0, 30));
       };
       ws.onclose = () => { if (!stopped) { setStatus('reconnecting'); retry(); } };
     }
@@ -51,7 +54,7 @@ export default function App() {
   return (
     <main>
       <h1>Krikbuzz Live</h1>
-      <p role="status">{status === 'live' ? '● Live' : status === 'error' ? 'Cannot reach server. Retrying…' : `${status}…`}</p>
+      <p role="status">{status === 'live' ? '● Live' : status === 'error' ? 'Offline. Showing the last saved scorecard. Retrying…' : `${status}…`}</p>
       {!now ? <p>Waiting for the first ball…</p> : (
         <div className="layout"><div>
           <section className="card" aria-live="polite">
