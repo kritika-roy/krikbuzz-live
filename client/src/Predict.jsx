@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-async function api(path, body, token) {
+export async function api(path, body, token) {
   const res = await fetch(`/api${path}`, {
     method: body ? 'POST' : 'GET',
     headers: { 'Content-Type': 'application/json', ...(token && { Authorization: `Bearer ${token}` }) },

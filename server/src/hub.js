@@ -1,6 +1,8 @@
 import { WebSocketServer } from 'ws';
 import { getBalls } from './sim.js';
 
+export let broadcast = () => {};
+
 export function createHub(server) {
   const wss = new WebSocketServer({ server, path: '/ws' });
   const send = (ws, msg) => ws.readyState === 1 && ws.send(JSON.stringify(msg));
@@ -20,11 +22,12 @@ export function createHub(server) {
     } catch { ws.close(1011); }
   });
 
-  return (msg) => {
+  broadcast = (msg) => {
     for (const ws of wss.clients) {
       if (ws.matchId !== msg.matchId) continue;
       if (ws.queue) ws.queue.push(msg);
       else send(ws, msg);
     }
   };
+  return broadcast;
 }

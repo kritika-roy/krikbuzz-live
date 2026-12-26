@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { getBalls, tick } from './sim.js';
 import { requireAuth, requireAdmin } from './auth.js';
 import { db } from './db.js';
+import { addChatRoutes } from './chat.js';
 import { addPredictionRoutes } from './predictions.js';
 
 export const matchRouter = Router();
@@ -20,3 +21,4 @@ matchRouter.post('/:id/simulate', requireAuth, requireAdmin, async (req, res) =>
   res.json({ ball });
 });
 addPredictionRoutes(matchRouter);
+addChatRoutes(matchRouter);
