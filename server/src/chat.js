@@ -2,6 +2,7 @@ import { db } from './db.js';
 import { requireAuth } from './auth.js';
 import { askLLM } from './llm.js';
 import { broadcast } from './hub.js';
+import { countMessage } from './bus.js';
 
 const BAD_WORDS = /\b(fuck\w*|shit\w*|bitch\w*|asshole|bastard|idiot|moron|chutiya|madarchod|bhenchod|bhosdi\w*|gandu|harami)\b/i;
 const recent = new Map(); // userId -> send times
@@ -29,8 +30,10 @@ export function addChatRoutes(router) {
   router.post('/:id/chat', requireAuth, async (req, res) => {
     const text = String(req.body?.text ?? '').trim();
     if (!text || text.length > 200) return res.status(400).json({ error: 'Message must be 1-200 characters' });
+    const shared = await countMessage(req.user.id);
     const times = (recent.get(req.user.id) ?? []).filter((t) => Date.now() - t < 10000);
-    if (times.length >= 5) return res.status(429).json({ error: 'Slow down: 5 messages per 10 seconds' });
+    if (shared === null ? times.length >= 5 : shared > 5)
+      return res.status(429).json({ error: 'Slow down: 5 messages per 10 seconds' });
     recent.set(req.user.id, [...times, Date.now()]);
     if (await isAbusive(text)) return res.status(422).json({ error: 'Message blocked by moderation' });
     const { rows } = await db.query(

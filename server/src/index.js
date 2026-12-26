@@ -28,7 +28,7 @@ app.use((req, res, next) => {
 const server = http.createServer(app);
 await initDb();
 await seedAdmin();
-const broadcast = createHub(server);
+const broadcast = await createHub(server);
 await startSimulator((ball) => {
   broadcast(ball);
   addCommentary(ball);

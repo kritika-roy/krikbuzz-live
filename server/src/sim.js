@@ -1,4 +1,6 @@
 import { db } from './db.js';
+import { isLeader } from './bus.js';
+export const setCurrent = (ball) => { current = ball; };
 
 const TEAMS = [
   { name: 'India', players: ['Arjun','Vikram','Rohan','Karan','Dev','Ishan','Ravi','Manav','Sahil','Neel','Yash'] },
@@ -55,6 +57,7 @@ export async function tick() {
   if (busy) return null;
   busy = true;
   try {
+    await load(); // another instance may have written the last ball
     const next = nextBall(state, randomOutcome());
     const msg = { type: 'ball', seq: seq + 1, matchId: 'demo', ...next.event };
     current = msg;
@@ -83,5 +86,7 @@ async function load() {
 export async function startSimulator(onBall) {
   publish = onBall;
   await load();
-  setInterval(() => tick().catch((e) => console.error('sim:', e.message)), 2500);
+  setInterval(async () => {
+    try { if (await isLeader()) await tick(); } catch (e) { console.error('sim:', e.message); }
+  }, 2500);
 }
