@@ -25,7 +25,7 @@ export default function Predict({ now }) {
     return () => clearInterval(timer);
   }, []);
 
-  const next = now.inningsOver ? { innings: 3 - now.innings, over: 1 } : { innings: now.innings, over: now.over + 1 };
+  const next = now.inningsOver || now.over >= 20 ? { innings: 3 - now.innings, over: 1 } : { innings: now.innings, over: now.over + 1 };
 
   async function authenticate(e) {
     e.preventDefault();

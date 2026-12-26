@@ -8,7 +8,7 @@ const BUCKETS = ['0-5', '6-10', '11+'];
 function openOver() {
   const b = getCurrent();
   if (!b) return { game: 1, innings: 1, over: 1 };
-  if (b.inningsOver) return { game: b.innings === 1 ? b.game : b.game + 1, innings: 3 - b.innings, over: 1 };
+  if (b.inningsOver || b.over >= 20) return { game: b.innings === 1 ? b.game : b.game + 1, innings: 3 - b.innings, over: 1 };
   return { game: b.game, innings: b.innings, over: b.over + 1 };
 }
 
