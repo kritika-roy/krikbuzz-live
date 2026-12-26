@@ -26,6 +26,7 @@ export default function Predict({ now }) {
   }, []);
 
   const next = now.inningsOver || now.over >= 20 ? { innings: 3 - now.innings, over: 1 } : { innings: now.innings, over: now.over + 1 };
+  useEffect(() => { setMessage(''); }, [next.over, next.innings]);
 
   async function authenticate(e) {
     e.preventDefault();
@@ -56,7 +57,7 @@ export default function Predict({ now }) {
     <section>
       <h2>Predict over {next.over <= 20 ? next.over : '-'}</h2>
       {token ? (
-        <div>{['0-5', '6-10', '11+'].map((b) => <button key={b} onClick={() => predict(b)}>{b} runs</button>)}</div>
+        <div>{['0-5', '6-10', '11+'].map((b) => <button key={b} onClick={() => predict(b)}>{b} runs</button>)}<button type="button" onClick={() => { localStorage.removeItem('token'); setToken(null); setMessage(''); }}>Log out</button></div>
       ) : (
         <form onSubmit={authenticate}>
           {isNew && field('name', 'text')}
