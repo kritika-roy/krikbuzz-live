@@ -12,10 +12,4 @@ Real-time cricket match centre with AI.
 | Offline PWA, wicket alerts | Done |
 
 ## AI usage log
-| Area | AI contribution (Claude) | My contribution |
-|---|---|---|
-| Backend and frontend | Generated most of the code | Chose the stack, ran and integrated it |
-| Deployment | Gave setup steps | Configured Render, Supabase, Redis and keys |
-| Debugging | Diagnosed a missing database URL, duplicate sequence numbers after deploys and a package import error | Reported errors and verified fixes |
-| UI | Implemented the styling | Set the design direction and checked it on devices |
-| Testing | Wrote the test scripts | Ran them against the live site |
+Claude was used as a coding assistant for design discussion, code generation, debugging and test scripts. I chose the stack, integrated and deployed each feature, and verified it on the live site.
