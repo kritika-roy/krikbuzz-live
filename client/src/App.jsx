@@ -51,7 +51,7 @@ export default function App() {
       <h1>Krikbuzz Live</h1>
       <p role="status">{status === 'live' ? '● Live' : status === 'error' ? 'Cannot reach server. Retrying…' : `${status}…`}</p>
       {!now ? <p>Waiting for the first ball…</p> : (
-        <>
+        <div className="layout"><div>
           <section className="card" aria-live="polite">
             <h2>{now.team}</h2>
             <p className="score">{now.score.runs}/{now.score.wickets}</p>
@@ -59,8 +59,6 @@ export default function App() {
               {now.score.target && ` · Target ${now.score.target}`}</p>
           </section>
           <RunRate balls={balls} />
-          <Predict now={now} />
-          <Chat />
           <h2>Ball by ball</h2>
           <ul>
             {balls.map((b) => (
@@ -70,7 +68,7 @@ export default function App() {
               </li>
             ))}
           </ul>
-        </>
+        </div><div><Predict now={now} /><Chat /></div></div>
       )}
     </main>
   );

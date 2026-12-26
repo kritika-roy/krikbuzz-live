@@ -28,3 +28,16 @@ input { width: 100%; margin-bottom: 8px; background: #fffaf3; }
 button { background: var(--ink); color: var(--bg); cursor: pointer; margin: 0 6px 6px 0; }
 button:hover { background: var(--red); }
 :focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+.layout > div { min-width: 0; }
+li { overflow-wrap: anywhere; }
+p { overflow-wrap: anywhere; }
+@media (min-width: 900px) {
+  main { max-width: 1100px; padding: 32px; }
+  .layout { display: grid; grid-template-columns: 1.4fr 1fr; gap: 48px; align-items: start; }
+}
+@media (max-width: 400px) {
+  main { padding: 12px; }
+  h1 { font-size: 1.5rem; }
+  .score { font-size: 3rem; }
+  button { width: 100%; margin-right: 0; }
+}
