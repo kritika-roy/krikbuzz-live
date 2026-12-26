@@ -48,7 +48,7 @@ export function addCommentary(ball) {
   const batch = pending.splice(0);
   const today = new Date().toISOString().slice(0, 10);
   if (today !== day) { day = today; used = 0; }
-  if (used >= 90) return;
+  if (used >= 60) return;
   used++;
   rewrite(batch).catch((e) => console.error('commentary AI:', e.message));
 }

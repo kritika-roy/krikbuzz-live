@@ -1,5 +1,13 @@
 import { db } from './db.js';
 import { askLLM } from './llm.js';
+import { viewers } from './hub.js';
+
+let day = '', used = 0; // at most 20 AI summaries a day
+function takeSlot() {
+  const today = new Date().toISOString().slice(0, 10);
+  if (today !== day) { day = today; used = 0; }
+  return used++ < 20;
+}
 
 function best(balls, key, value) {
   const totals = {};
@@ -24,8 +32,8 @@ export async function makeSummary(last) {
   const facts = `${last.team} finished on ${score.runs}/${score.wickets} in ${score.overs} overs. ${highlights.join('. ')}.`;
 
   let text = facts;
-  try {
-    const reply = await askLLM('Summarise this cricket innings in 2 sentences. Use only these facts and write numbers as digits.', facts, 600);
+  if (viewers() && takeSlot()) try {
+    const reply = await askLLM('Summarise this cricket innings in 2 sentences. Use only these facts and write numbers as digits.', facts, 600, 'openai/gpt-oss-120b', 10000);
     const allowed = facts.match(/\d+/g);
     if (reply && (reply.match(/\d+/g) ?? []).every((n) => allowed.includes(n))) text = reply;
   } catch (e) { console.error('summary AI:', e.message); }
