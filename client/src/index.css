@@ -5,3 +5,4 @@ main { max-width: 480px; margin: auto; padding: 16px; }
 ul { list-style: none; padding: 0; }
 li { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid #2b3b4d; }
 li strong { min-width: 2rem; }
+input, button { font: inherit; padding: 10px; margin: 4px; border-radius: 8px; border: 1px solid #456; }

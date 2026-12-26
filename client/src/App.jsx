@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import Predict from './Predict.jsx';
 
 function useLiveMatch(id) {
   const [balls, setBalls] = useState([]);
@@ -54,6 +55,7 @@ export default function App() {
             <p>Overs {now.score.overs} · Run rate {now.score.runRate}
               {now.score.target && ` · Target ${now.score.target}`}</p>
           </section>
+          <Predict now={now} />
           <h2>Ball by ball</h2>
           <ul>
             {balls.map((b) => (

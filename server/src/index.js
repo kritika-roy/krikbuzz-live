@@ -8,6 +8,7 @@ import { authRouter, seedAdmin } from './auth.js';
 import { matchRouter } from './matches.js';
 import { createHub } from './hub.js';
 import { startSimulator } from './sim.js';
+import { settleOver } from './predictions.js';
 
 const app = express();
 app.use(express.json());
@@ -25,6 +26,10 @@ app.use((req, res, next) => {
 const server = http.createServer(app);
 await initDb();
 await seedAdmin();
-await startSimulator(createHub(server));
+const broadcast = createHub(server);
+await startSimulator((ball) => {
+  broadcast(ball);
+  settleOver(ball).catch((e) => console.error('settle:', e.message));
+});
 const port = process.env.PORT || 3000;
 server.listen(port, () => console.log(`Listening on ${port}`));

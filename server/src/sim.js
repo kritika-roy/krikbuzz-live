@@ -42,6 +42,8 @@ export function nextBall(prev, { runs = 0, extra = null, wicket = false } = {}) 
 }
 
 let seq = 0, state = fresh(), busy = false, publish = () => {};
+let current = null;
+export const getCurrent = () => current;
 
 export async function getBalls(matchId, since = 0) {
   const { rows } = await db.query(
@@ -55,6 +57,7 @@ export async function tick() {
   try {
     const next = nextBall(state, randomOutcome());
     const msg = { type: 'ball', seq: seq + 1, matchId: 'demo', ...next.event };
+    current = msg;
     await db.query(
       'INSERT INTO balls (match_id,seq,innings,over_no,ball_no,data) VALUES ($1,$2,$3,$4,$5,$6)',
       ['demo', msg.seq, msg.innings, msg.over, msg.ball, { ...msg, state: next.state }]);
@@ -69,5 +72,6 @@ export async function startSimulator(onBall) {
   publish = onBall;
   const { rows } = await db.query("SELECT seq, data FROM balls WHERE match_id='demo' ORDER BY seq DESC LIMIT 1");
   if (rows[0]) ({ seq, data: { state } } = rows[0]);
+  if (rows[0]) current = rows[0].data;
   setInterval(() => tick().catch((e) => console.error('sim:', e.message)), 2500);
 }

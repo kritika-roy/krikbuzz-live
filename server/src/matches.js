@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { getBalls, tick } from './sim.js';
 import { requireAuth, requireAdmin } from './auth.js';
 import { db } from './db.js';
+import { addPredictionRoutes } from './predictions.js';
 
 export const matchRouter = Router();
 matchRouter.get('/', async (req, res) =>
@@ -18,3 +19,4 @@ matchRouter.post('/:id/simulate', requireAuth, requireAdmin, async (req, res) =>
   if (!ball) return res.status(409).json({ error: 'Busy, retry' });
   res.json({ ball });
 });
+addPredictionRoutes(matchRouter);
