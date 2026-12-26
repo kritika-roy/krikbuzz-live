@@ -47,8 +47,8 @@ export const getCurrent = () => current;
 
 export async function getBalls(matchId, since = 0) {
   const { rows } = await db.query(
-    'SELECT data FROM balls WHERE match_id=$1 AND seq>$2 ORDER BY seq', [matchId, since]);
-  return rows.map(({ data: { state, ...msg } }) => msg);
+    'SELECT data, commentary FROM balls WHERE match_id=$1 AND seq>$2 ORDER BY seq', [matchId, since]);
+  return rows.map(({ data: { state, ...msg }, commentary }) => ({ ...msg, commentary }));
 }
 
 export async function tick() {

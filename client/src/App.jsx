@@ -24,6 +24,7 @@ function useLiveMatch(id) {
       ws.onopen = () => setStatus('live');
       ws.onmessage = (e) => {
         const ball = JSON.parse(e.data);
+        if (ball.type === 'commentary') return setBalls((list) => list.map((b) => (b.seq === ball.seq ? { ...b, commentary: ball.text } : b)));
         if (ball.type !== 'ball' || ball.seq <= last) return;
         last = ball.seq;
         setBalls((list) => [ball, ...list].slice(0, 30));
@@ -63,7 +64,7 @@ export default function App() {
             {balls.map((b) => (
               <li key={b.seq}>
                 <strong>{label(b)}</strong>
-                <span>{b.over - 1}.{b.ball} {b.bowler} to {b.batter}</span>
+                <span>{b.over - 1}.{b.ball} {b.bowler} to {b.batter}<br /><small>{b.commentary}</small></span>
               </li>
             ))}
           </ul>

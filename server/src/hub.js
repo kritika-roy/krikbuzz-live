@@ -3,9 +3,12 @@ import { getBalls } from './sim.js';
 
 export let broadcast = () => {};
 
+export let viewers = () => 0;
+
 export function createHub(server) {
   const wss = new WebSocketServer({ server, path: '/ws' });
   const send = (ws, msg) => ws.readyState === 1 && ws.send(JSON.stringify(msg));
+  viewers = () => wss.clients.size;
 
   wss.on('connection', async (ws, req) => {
     const q = new URL(req.url, 'http://x').searchParams;
