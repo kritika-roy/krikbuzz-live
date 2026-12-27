@@ -54,6 +54,7 @@ export default function Predict({ now }) {
   );
 
   return (
+    <>
     <section>
       <h2>Predict over {next.over <= 20 ? next.over : '-'}</h2>
       {token ? (
@@ -68,10 +69,13 @@ export default function Predict({ now }) {
         </form>
       )}
       <p role="status">{message}</p>
+    </section>
+    <section>
       <h2>Leaderboard</h2>
       {board.length === 0 ? <p>No predictions yet.</p> : (
         <ol>{board.map((u) => <li key={u.userId}><strong>{u.points}</strong>{u.name}</li>)}</ol>
       )}
     </section>
+    </>
   );
 }

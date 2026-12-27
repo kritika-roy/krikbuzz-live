@@ -24,7 +24,7 @@ async function isAbusive(text) {
 export function addChatRoutes(router) {
   router.get('/:id/chat', async (req, res) => {
     const { rows } = await db.query(
-      `SELECT m.id, u.name, m.text FROM chat_messages m JOIN users u ON u.id=m.user_id
+      `SELECT m.id, u.name, m.text, m.created_at FROM chat_messages m JOIN users u ON u.id=m.user_id
        WHERE m.match_id=$1 ORDER BY m.id DESC LIMIT 30`, [req.params.id]);
     res.json({ messages: rows.reverse() });
   });
@@ -40,7 +40,7 @@ export function addChatRoutes(router) {
     if (await isAbusive(text)) return res.status(422).json({ error: 'Message blocked by moderation' });
     const { rows } = await db.query(
       `WITH m AS (INSERT INTO chat_messages (match_id,user_id,text) VALUES ($1,$2,$3) RETURNING *)
-       SELECT m.id, u.name, m.text FROM m JOIN users u ON u.id=m.user_id`, [req.params.id, req.user.id, text]);
+       SELECT m.id, u.name, m.text, m.created_at FROM m JOIN users u ON u.id=m.user_id`, [req.params.id, req.user.id, text]);
     broadcast({ type: 'chat', matchId: req.params.id, ...rows[0] });
     res.status(201).json({ message: rows[0] });
   });

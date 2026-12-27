@@ -1,10 +1,16 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { api } from './Predict.jsx';
 
 export default function Chat() {
   const [messages, setMessages] = useState([]);
   const [text, setText] = useState('');
   const [error, setError] = useState('');
+  const listRef = useRef(null);
+
+  useEffect(() => {
+    const el = listRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [messages]);
 
   useEffect(() => {
     let ws, timer, stopped = false;
@@ -34,7 +40,19 @@ export default function Chat() {
     <section>
       <h2>Fan chat</h2>
       {messages.length === 0 ? <p>No messages yet.</p>
-        : messages.map((m) => <p key={m.id}><strong>{m.name}:</strong> {m.text}</p>)}
+        : (
+          <div className="chat-list" ref={listRef}>
+            {messages.map((m) => (
+              <div key={m.id} className={/\bbot$/i.test(m.name) ? 'msg bot' : 'msg'}>
+                <div className="msg-head">
+                  <b>{m.name}</b>
+                  {m.created_at && <time dateTime={m.created_at}>{new Date(m.created_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</time>}
+                </div>
+                <p>{m.text}</p>
+              </div>
+            ))}
+          </div>
+        )}
       <form onSubmit={send}>
         <input aria-label="message" placeholder="Say something" maxLength={200} required value={text}
           onChange={(e) => setText(e.target.value)} />

@@ -33,10 +33,11 @@ export default function Alerts() {
 
   if (!supported) return null;
   return (
-    <div>
-      <button type="button" onClick={enable}>🔔 Wicket alerts</button>
+    <section>
+      <h2>Wicket alerts</h2>
+      <button type="button" onClick={enable}>🔔 Turn on</button>
       <button type="button" onClick={disable}>Turn off</button>
       <p role="status">{message}</p>
-    </div>
+    </section>
   );
 }

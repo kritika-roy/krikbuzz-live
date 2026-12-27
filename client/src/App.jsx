@@ -65,8 +65,9 @@ export default function App() {
               {now.score.target && ` · Target ${now.score.target}`}</p>
           </section>
           <RunRate balls={balls} />
+          <section>
           <h2>Ball by ball</h2>
-          <ul>
+          <ul className="balls">
             {balls.map((b) => (
               <li key={b.seq}>
                 <strong data-r={label(b)}>{label(b)}</strong>
@@ -74,6 +75,7 @@ export default function App() {
               </li>
             ))}
           </ul>
+          </section>
         </div><div><Alerts /><Summary /><Ask /><Predict now={now} /><Chat /></div></div>
       )}
     </main>
